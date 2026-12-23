@@ -31,6 +31,22 @@ func TestResolve(t *testing.T) {
 	}
 }
 
+func TestOnChannelUnknownID(t *testing.T) {
+	l := newMessageTokenListener(newResolver())
+
+	l.OnChannel("CUNKNOWN", "")
+	l.OnChannel("CUNKNOWN", "general")
+
+	token1, _ := l.Tokens[0].(MessageTokenChannel)
+	if token1.Channel != nil || token1.Text != "CUNKNOWN" {
+		t.Errorf("Unexpected token for unknown channel without alt: %+v", token1)
+	}
+	token2, _ := l.Tokens[1].(MessageTokenChannel)
+	if token2.Text != "general" {
+		t.Errorf("Alt text should win for unknown channel: %+v", token2)
+	}
+}
+
 func TestResolveMessage(t *testing.T) {
 	resolver := newResolver()
 	messages := ReadHistory("testdata/channel1/2016-05-13.json")
