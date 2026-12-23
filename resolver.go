@@ -64,8 +64,11 @@ func (l *messageTokenListener) OnLink(href, text string) {
 func (l *messageTokenListener) OnChannel(channelID, alt string) {
 	channel := l.resolver.ResolveChannel(channelID)
 	text := alt
-	if "" == text {
+	if "" == text && nil != channel {
 		text = channel.Name
+	}
+	if "" == text {
+		text = channelID
 	}
 	l.add(MessageTokenChannel{channel, text})
 }
