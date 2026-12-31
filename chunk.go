@@ -3,7 +3,6 @@ package main
 import (
 	"io/ioutil"
 	"path/filepath"
-	"sort"
 	"time"
 )
 
@@ -27,13 +26,9 @@ func NewChunkedHistoryReader(chunkSize int, channelDirectory string) *ChunkedHis
 
 func (r *ChunkedHistoryReader) startReading() {
 	fileInfos, _ := ioutil.ReadDir(r.ChannelDirectory)
-	fileNames := make([]string, len(fileInfos))
+	// ReadDir already returns entries sorted by filename.
 	for _, fi := range fileInfos {
-		fileNames = append(fileNames, fi.Name())
-	}
-	sort.Strings(fileNames)
-	for _, f := range fileNames {
-		messageSlice := ReadHistory(filepath.Join(r.ChannelDirectory, f))
+		messageSlice := ReadHistory(filepath.Join(r.ChannelDirectory, fi.Name()))
 		for _, m := range messageSlice {
 			r.messageChannel <- m
 		}
