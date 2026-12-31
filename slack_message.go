@@ -74,8 +74,18 @@ func (p *SlackMessageParser) parseLink(linkText string) {
 }
 
 func SlackTsToTime(timestamp string) time.Time {
-	f, _ := strconv.ParseFloat(timestamp, 64)
-	sec := int64(f)
-	nsec := int64((f - float64(sec)) * 1000000)
+	seconds, fraction, _ := strings.Cut(timestamp, ".")
+	sec, err := strconv.ParseInt(seconds, 10, 64)
+	if err != nil {
+		return time.Unix(0, 0)
+	}
+	// Parse the fraction separately to avoid rounding large Unix timestamps.
+	nsec, err := strconv.ParseInt((fraction + "000000000")[:9], 10, 64)
+	if err != nil {
+		return time.Unix(0, 0)
+	}
+	if strings.HasPrefix(seconds, "-") {
+		nsec = -nsec
+	}
 	return time.Unix(sec, nsec)
 }

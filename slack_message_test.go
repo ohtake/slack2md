@@ -137,18 +137,25 @@ func TestSlackTsToTime(t *testing.T) {
 		},
 		{
 			"1463128987.000002",
-			time.Date(2016, 5, 13, 8, 43, 7, 0, time.UTC),
+			time.Date(2016, 5, 13, 8, 43, 7, 2000, time.UTC),
+		},
+		{
+			"1463110000.500000",
+			time.Unix(1463110000, 500000000),
+		},
+		{
+			"1463110000.123456789",
+			time.Unix(1463110000, 123456789),
+		},
+		{
+			"1.5",
+			time.Unix(1, 500000000),
 		},
 	}
-	duration, _ := time.ParseDuration("1s")
-
 	for _, c := range cases {
 		actual := SlackTsToTime(c.input)
-		if actual.Before(c.expected) {
-			t.Errorf("Too early ts: %v, %v", actual, c.expected)
-		}
-		if actual.After(c.expected.Add(duration)) {
-			t.Errorf("Too late ts: %v, %v", actual, c.expected.Add(duration))
+		if !actual.Equal(c.expected) {
+			t.Errorf("SlackTsToTime(%q) = %v, want %v", c.input, actual, c.expected)
 		}
 	}
 }
